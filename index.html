@@ -277,7 +277,27 @@ document.getElementById('restaurants').scrollIntoView({behavior:'smooth'});
 }
 
 </script>
+<script type="module">
 
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://pxkdmopaylvysnblrwbv.supabase.co';
+
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_92cFu8SUTpEKRlMAF7D97Q_dDr-yNAk';
+
+  const supabase = createClient(
+
+    SUPABASE_URL,
+
+    SUPABASE_PUBLISHABLE_KEY
+
+  );
+
+  window.supabase = supabase;
+
+  console.log('ZykaHub connected to Supabase');
+
+</script>
 </body>
 
 </html>
