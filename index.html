@@ -637,6 +637,69 @@ async function showMenu(restaurantId, restaurantName) {
   document.getElementById('restaurants').appendChild(menuSection);
   menuSection.scrollIntoView({ behavior: 'smooth' });
 }
+  // ZYKHUB ACCOUNT SYSTEM
+const authSection = document.createElement('section');
+authSection.style.cssText = 'max-width:450px;margin:30px auto;padding:25px;background:#171717;color:white;border:1px solid #c9a45c;border-radius:12px;';
+
+authSection.innerHTML = `
+  <h2 style="color:#d6b56d">ZykaHub Account</h2>
+  <form id="zykaSignup">
+    <h3>Create Account</h3>
+    <input id="zykaName" placeholder="Full name" required style="width:100%;padding:12px;margin:6px 0">
+    <input id="zykaEmail" type="email" placeholder="Email address" required style="width:100%;padding:12px;margin:6px 0">
+    <input id="zykaPassword" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required style="width:100%;padding:12px;margin:6px 0">
+    <button type="submit">Sign Up</button>
+  </form>
+  <hr>
+  <form id="zykaLogin">
+    <h3>Login</h3>
+    <input id="zykaLoginEmail" type="email" placeholder="Email address" required style="width:100%;padding:12px;margin:6px 0">
+    <input id="zykaLoginPassword" type="password" placeholder="Password" required style="width:100%;padding:12px;margin:6px 0">
+    <button type="submit">Login</button>
+  </form>
+  <button id="zykaLogout" style="margin-top:15px">Logout</button>
+  <p id="zykaAuthMessage" style="color:#d6b56d"></p>
+`;
+
+document.body.appendChild(authSection);
+
+const authMessage = document.getElementById('zykaAuthMessage');
+
+document.getElementById('zykaSignup').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const { data, error } = await supabase.auth.signUp({
+    email: document.getElementById('zykaEmail').value,
+    password: document.getElementById('zykaPassword').value,
+    options: {
+      data: {
+        full_name: document.getElementById('zykaName').value
+      }
+    }
+  });
+
+  authMessage.textContent = error
+    ? error.message
+    : 'Account created! Please check your email to confirm your account.';
+});
+
+document.getElementById('zykaLogin').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: document.getElementById('zykaLoginEmail').value,
+    password: document.getElementById('zykaLoginPassword').value
+  });
+
+  authMessage.textContent = error
+    ? error.message
+    : 'Login successful! Welcome to ZykaHub.';
+});
+
+document.getElementById('zykaLogout').addEventListener('click', async () => {
+  const { error } = await supabase.auth.signOut();
+  authMessage.textContent = error ? error.message : 'You have logged out.';
+});
 </script>
 
 </body>
