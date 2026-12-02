@@ -307,7 +307,8 @@ const { data: restaurants, error } = await supabase
 if (error) {
   console.error('Restaurant loading error:', error);
 } else {
-  console.log('Restaurants loaded:', restaurants);
+  const restaurantList = document.getElementById('restaurant-list');
+console.log('Restaurants loaded:', restaurants);
 }
 console.log('ZykaHub database test:', { data, error });
 </script>
