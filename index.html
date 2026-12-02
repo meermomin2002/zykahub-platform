@@ -299,7 +299,16 @@ document.getElementById('restaurants').scrollIntoView({behavior:'smooth'});
 const { data, error } = await supabase
   .from('restaurants')
   .select('id, name');
+const { data: restaurants, error } = await supabase
+  .from('restaurants')
+  .select('id, name, description, address')
+  .eq('is_active', true);
 
+if (error) {
+  console.error('Restaurant loading error:', error);
+} else {
+  console.log('Restaurants loaded:', restaurants);
+}
 console.log('ZykaHub database test:', { data, error });
 </script>
 </body>
