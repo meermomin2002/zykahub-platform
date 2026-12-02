@@ -296,7 +296,11 @@ document.getElementById('restaurants').scrollIntoView({behavior:'smooth'});
   window.supabase = supabase;
 
   console.log('ZykaHub connected to Supabase');
+const { data, error } = await supabase
+  .from('restaurants')
+  .select('id, name');
 
+console.log('ZykaHub database test:', { data, error });
 </script>
 </body>
 
