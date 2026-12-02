@@ -672,10 +672,11 @@ document.getElementById('zykaSignup').addEventListener('submit', async (e) => {
     email: document.getElementById('zykaEmail').value,
     password: document.getElementById('zykaPassword').value,
     options: {
-      data: {
-        full_name: document.getElementById('zykaName').value
-      }
-    }
+  emailRedirectTo: 'https://meermomin2002.github.io/zykahub-platform/',
+  data: {
+    full_name: document.getElementById('zykaName').value
+  }
+}
   });
 
   authMessage.textContent = error
