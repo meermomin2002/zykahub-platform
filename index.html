@@ -571,7 +571,15 @@ async function loadRestaurants(){
     details.appendChild(address);
 
     card.appendChild(details);
+const menuButton = document.createElement('button');
+menuButton.textContent = 'View Menu';
+menuButton.style.margin = '10px 16px 16px';
 
+menuButton.addEventListener('click', () => {
+  showMenu(restaurant.id, restaurant.name);
+});
+
+card.appendChild(menuButton);
     restaurantList.appendChild(card);
 
   });
@@ -581,7 +589,54 @@ async function loadRestaurants(){
 }
 
 loadRestaurants();
+async function showMenu(restaurantId, restaurantName) {
+  const { data: items, error } = await supabase
+    .from('menu_items')
+    .select('id, name, description, price, is_available')
+    .eq('restaurant_id', restaurantId)
+    .eq('is_available', true);
 
+  if (error) {
+    alert('Could not load menu.');
+    console.error(error);
+    return;
+  }
+
+  const menuSection = document.createElement('section');
+  menuSection.id = 'restaurantMenu';
+
+  const heading = document.createElement('h2');
+  heading.textContent = restaurantName + ' Menu';
+  menuSection.appendChild(heading);
+
+  if (!items || items.length === 0) {
+    menuSection.append('No food items available yet.');
+  } else {
+    items.forEach(item => {
+      const food = document.createElement('div');
+      food.className = 'restaurant';
+
+      const name = document.createElement('h3');
+      name.textContent = item.name;
+
+      const description = document.createElement('p');
+      description.textContent = item.description || '';
+
+      const price = document.createElement('p');
+      price.className = 'gold';
+      price.textContent = '₹' + item.price;
+
+      food.append(name, description, price);
+      menuSection.appendChild(food);
+    });
+  }
+
+  const oldMenu = document.getElementById('restaurantMenu');
+  if (oldMenu) oldMenu.remove();
+
+  document.getElementById('restaurants').appendChild(menuSection);
+  menuSection.scrollIntoView({ behavior: 'smooth' });
+}
 </script>
 
 </body>
