@@ -664,7 +664,29 @@ authSection.innerHTML = `
 document.body.appendChild(authSection);
 
 const authMessage = document.getElementById('zykaAuthMessage');
+async function checkOwnerAccess() {
+  const { data: { user } } = await supabase.auth.getUser();
 
+  const dashboard = document.getElementById('ownerDashboard');
+  dashboard.style.display = 'none';
+
+  if (!user) return;
+
+  const { data: memberships, error } = await supabase
+    .from('restaurant_members')
+    .select('restaurant_id, role')
+    .eq('user_id', user.id);
+
+  if (error) {
+    authMessage.textContent = 'Could not verify restaurant membership.';
+    return;
+  }
+
+  if (memberships && memberships.length > 0) {
+    dashboard.style.display = 'block';
+    authMessage.textContent = 'Restaurant membership verified.';
+  }
+}
 document.getElementById('zykaSignup').addEventListener('submit', async (e) => {
   e.preventDefault();
 
@@ -696,7 +718,7 @@ document.getElementById('zykaLogin').addEventListener('submit', async (e) => {
     ? error.message
     : 'Login successful! Welcome to ZykaHub.';
 });
-
+if (!error) await checkOwnerAccess();
 document.getElementById('zykaLogout').addEventListener('click', async () => {
   const { error } = await supabase.auth.signOut();
   authMessage.textContent = error ? error.message : 'You have logged out.';
