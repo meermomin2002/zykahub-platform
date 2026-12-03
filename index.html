@@ -485,7 +485,16 @@ hr{border:0;border-top:1px solid #444;margin:25px 0}
   <p>Restaurant partner registration will be connected to the owner onboarding workflow.</p>
 
 </section>
-
+<section id="cart" class="account">
+  <h2 class="gold">🛒 Your Cart</h2>
+  <p class="sub">Your selected food items.</p>
+  <div id="cartItems">Your cart is empty.</div>
+  <h3 id="cartTotal">Total: ₹0.00</h3>
+  <button id="checkoutButton" type="button" disabled>
+    Proceed to Checkout
+  </button>
+  <p id="cartMessage"></p>
+</section>
 <section id="ownerDashboard" class="owner hidden">
 
   <h2 class="gold">Restaurant Owner Dashboard</h2>
@@ -643,7 +652,67 @@ async function loadRestaurants() {
   });
 
 }
+let cart = [];
 
+function addToCart(item, restaurantId, restaurantName) {
+  const existing = cart.find(product => product.id === item.id);
+
+  if (existing) {
+    existing.quantity++;
+  } else {
+    cart.push({
+      id: item.id,
+      name: item.name,
+      price: Number(item.price),
+      quantity: 1,
+      restaurantId,
+      restaurantName
+    });
+  }
+
+  renderCart();
+}
+
+function renderCart() {
+  const cartItems = document.getElementById('cartItems');
+  const cartTotal = document.getElementById('cartTotal');
+  const checkoutButton = document.getElementById('checkoutButton');
+
+  if (!cart.length) {
+    cartItems.textContent = 'Your cart is empty.';
+    cartTotal.textContent = 'Total: ₹0.00';
+    checkoutButton.disabled = true;
+    return;
+  }
+
+  cartItems.innerHTML = '';
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    total += item.price * item.quantity;
+
+    const row = document.createElement('div');
+    row.style.padding = '12px 0';
+
+    const text = document.createElement('p');
+    text.textContent =
+      `${item.name} × ${item.quantity} — ₹${(item.price * item.quantity).toFixed(2)}`;
+
+    const remove = document.createElement('button');
+    remove.textContent = 'Remove';
+    remove.type = 'button';
+    remove.addEventListener('click', () => {
+      cart.splice(index, 1);
+      renderCart();
+    });
+
+    row.append(text, remove);
+    cartItems.appendChild(row);
+  });
+
+  cartTotal.textContent = 'Total: ₹' + total.toFixed(2);
+  checkoutButton.disabled = false;
+}
 async function showMenu(restaurantId, restaurantName) {
 
   menuArea.innerHTML = '';
@@ -718,7 +787,14 @@ async function showMenu(restaurantId, restaurantName) {
 
       price.textContent = '₹' + Number(item.price).toFixed(2);
 
-      card.append(name, description, price);
+      const addButton = document.createElement('button');
+addButton.type = 'button';
+addButton.textContent = 'Add to Cart';
+addButton.addEventListener('click', () => {
+  addToCart(item, restaurantId, restaurantName);
+});
+
+card.append(name, description, price, addButton);
 
       grid.appendChild(card);
 
@@ -815,7 +891,13 @@ document.querySelectorAll('.category').forEach(category => {
   });
 
 });
-
+document.getElementById('checkoutButton')
+  .addEventListener('click', () => {
+    document.getElementById('cartMessage').textContent =
+      'Checkout is not connected yet. Your cart is ready.';
+    document.getElementById('cart')
+      .scrollIntoView({ behavior: 'smooth' });
+  });
 async function checkOwnerAccess() {
 
   ownerDashboard.classList.add('hidden');
